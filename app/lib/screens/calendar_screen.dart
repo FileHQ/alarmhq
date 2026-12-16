@@ -668,6 +668,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final gregorian = isUrdu
         ? '${cell.day} ${monthNames[cell.month - 1]} ${cell.year}'
         : '${monthNames[cell.month - 1]} ${cell.day}, ${cell.year}';
+    // Daily rotation (her data, 2026-12-16): AS → KH → BI → NO → NA → ZA,
+    // one per day, cycling forever in both directions across the whole
+    // calendar. 16 Dec 2026 = BI. Dart's % is non-negative for a positive
+    // divisor, so past dates cycle backwards correctly.
+    const rotation = ['AS', 'KH', 'BI', 'NO', 'NA', 'ZA'];
+    final rotationDiff = DateTime.utc(cell.year, cell.month, cell.day)
+        .difference(DateTime.utc(2026, 12, 16))
+        .inDays;
+    final rotationCode = rotation[(rotationDiff + 2) % rotation.length];
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -700,6 +709,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     isUrdu ? hijri.confidenceLabelUr : hijri.confidenceLabel,
                     style: const TextStyle(
                         fontSize: 13, color: Colors.white70),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(height: 1, color: Colors.white12),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Text(
+                  isUrdu ? 'ڈیٹا:' : 'Data:',
+                  style: const TextStyle(
+                      fontSize: 14, color: Colors.white70),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  rotationCode,
+                  // Latin code — Roboto (theme font has no Latin glyphs).
+                  style: const TextStyle(
+                    fontFamily: 'Roboto',
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1,
+                    color: AppTheme.emerald,
                   ),
                 ),
               ],
