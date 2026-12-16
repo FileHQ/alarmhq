@@ -25,6 +25,21 @@ jobs:
       - name: Get dependencies
         run: cd app && flutter pub get
 
+      - name: Set up release signing
+        env:
+          ALARMHQ_KEYSTORE_BASE64: ${{ secrets.ALARMHQ_KEYSTORE_BASE64 }}
+          ALARMHQ_KEYSTORE_PASSWORD: ${{ secrets.ALARMHQ_KEYSTORE_PASSWORD }}
+          ALARMHQ_KEY_ALIAS: ${{ secrets.ALARMHQ_KEY_ALIAS }}
+          ALARMHQ_KEY_PASSWORD: ${{ secrets.ALARMHQ_KEY_PASSWORD }}
+        run: |
+          echo "$ALARMHQ_KEYSTORE_BASE64" | base64 --decode > app/android/app/alarmhq-release.keystore
+          cat > app/android/key.properties <<EOF
+          storePassword=$ALARMHQ_KEYSTORE_PASSWORD
+          keyPassword=$ALARMHQ_KEY_PASSWORD
+          keyAlias=$ALARMHQ_KEY_ALIAS
+          storeFile=$GITHUB_WORKSPACE/app/android/app/alarmhq-release.keystore
+          EOF
+
       - name: Build Release APK
         run: cd app && flutter build apk --release --split-per-abi
 
